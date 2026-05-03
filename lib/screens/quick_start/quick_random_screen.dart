@@ -31,6 +31,7 @@ class _QuickRandomScreenState extends State<QuickRandomScreen> {
     ProfileSession.instance.profile = base.copyWith(
       appearance: _appearance,
       pregeneratedLabel: _pick.displayName,
+      clearReadyPlayerMeGlbUrl: true,
     );
     Navigator.of(context).pushNamed(PersonalityTestScreen.routeName);
   }

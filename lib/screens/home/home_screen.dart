@@ -213,7 +213,11 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
       child: Column(
         children: [
-          const LandingHeroAvatar(diameter: 156),
+          LandingHeroAvatar(
+            diameter: 156,
+            portraitNetworkUrl:
+                ProfileSession.instance.profile.readyPlayerMeThumbnailUrl,
+          ),
           const SizedBox(height: 28),
           Text(
             "Meet Your Perfect Virtual Companion",

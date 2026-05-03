@@ -1,5 +1,6 @@
 import "package:createher/core/assets.dart";
 import "package:createher/models/avatar_appearance.dart";
+import "package:createher/screens/avatar/ready_player_me_avatar_screen.dart";
 import "package:createher/screens/personality/personality_test_screen.dart";
 import "package:createher/state/profile_session.dart";
 import "package:flutter/material.dart";
@@ -30,6 +31,23 @@ class _AvatarCustomizationScreenState extends State<AvatarCustomizationScreen> {
     Navigator.of(context).pushNamed(PersonalityTestScreen.routeName);
   }
 
+  Future<void> _openReadyPlayerMe() async {
+    final url = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const ReadyPlayerMeAvatarScreen(),
+      ),
+    );
+    if (!mounted || url == null || url.isEmpty) return;
+    final p = ProfileSession.instance.profile;
+    ProfileSession.instance.profile =
+        p.copyWith(readyPlayerMeGlbUrl: url, pregeneratedLabel: null);
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Avatar saved — portrait updates below.")),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -56,6 +74,12 @@ class _AvatarCustomizationScreenState extends State<AvatarCustomizationScreen> {
           ),
           const SizedBox(height: 20),
           _previewCard(context),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: _openReadyPlayerMe,
+            icon: const Icon(Icons.threed_rotation_rounded),
+            label: const Text("Build 3D avatar (Ready Player Me)"),
+          ),
           const SizedBox(height: 20),
           _slider(
             label: "Skin tone blend",
@@ -129,12 +153,7 @@ class _AvatarCustomizationScreenState extends State<AvatarCustomizationScreen> {
                 border: Border.all(color: scheme.outlineVariant),
               ),
               clipBehavior: Clip.antiAlias,
-              child: Image.asset(
-                CreateHerAssets.exampleAvatar,
-                fit: BoxFit.cover,
-                alignment: Alignment.topCenter,
-                filterQuality: FilterQuality.medium,
-              ),
+              child: _previewFace(context, scheme),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -142,12 +161,18 @@ class _AvatarCustomizationScreenState extends State<AvatarCustomizationScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Example look",
+                    ProfileSession.instance.profile.readyPlayerMeGlbUrl != null
+                        ? "Ready Player Me"
+                        : "Example look",
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "Your exports can match this fidelity — sliders map to your renderer.",
+                    ProfileSession.instance.profile.readyPlayerMeGlbUrl != null
+                        ? "Thumbnail from your exported avatar. Sliders still "
+                            "apply for your app profile."
+                        : "Your exports can match this fidelity — sliders map "
+                            "to your renderer.",
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color:
                               scheme.onSurface.withValues(alpha: 0.65),
@@ -159,6 +184,31 @@ class _AvatarCustomizationScreenState extends State<AvatarCustomizationScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _previewFace(BuildContext context, ColorScheme scheme) {
+    final thumb =
+        ProfileSession.instance.profile.readyPlayerMeThumbnailUrl;
+    if (thumb != null && thumb.isNotEmpty) {
+      return Image.network(
+        thumb,
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, __, ___) => Image.asset(
+          CreateHerAssets.exampleAvatar,
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          filterQuality: FilterQuality.medium,
+        ),
+      );
+    }
+    return Image.asset(
+      CreateHerAssets.exampleAvatar,
+      fit: BoxFit.cover,
+      alignment: Alignment.topCenter,
+      filterQuality: FilterQuality.medium,
     );
   }
 

@@ -30,6 +30,15 @@ class ProfileSummaryScreen extends StatelessWidget {
             "Appearance (snapshot)",
             style: Theme.of(context).textTheme.titleLarge,
           ),
+          if (profile.readyPlayerMeGlbUrl != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              "Ready Player Me model linked (GLB).",
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+            ),
+          ],
           const SizedBox(height: 8),
           Text(
             "Skin blend ${profile.appearance.skinTone.toStringAsFixed(2)} · "
