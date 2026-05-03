@@ -29,6 +29,12 @@ migrate_working_dir/
 build/
 coverage/
 
+# Gradle (root project cache — do not commit)
+.gradle/
+
+# JVM heap dumps (Android Studio / profiling)
+*.hprof
+
 # Android
 **/android/**/gradle-wrapper.jar
 **/android/.gradle
@@ -74,3 +80,4 @@ coverage/
 server/node_modules/
 server/data/*.sqlite
 server/data/*.sqlite-*
+server/.env

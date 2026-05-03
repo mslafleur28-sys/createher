@@ -80,6 +80,25 @@ class _AvatarCustomizationScreenState extends State<AvatarCustomizationScreen> {
             icon: const Icon(Icons.threed_rotation_rounded),
             label: const Text("Build 3D avatar (Ready Player Me)"),
           ),
+          if (ProfileSession.instance.profile.readyPlayerMeGlbUrl != null) ...[
+            const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: () {
+                final p = ProfileSession.instance.profile;
+                ProfileSession.instance.profile = p.copyWith(
+                  clearReadyPlayerMeGlbUrl: true,
+                );
+                setState(() {});
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Removed linked Ready Player Me avatar."),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.link_off_rounded),
+              label: const Text("Remove linked 3D avatar"),
+            ),
+          ],
           const SizedBox(height: 20),
           _slider(
             label: "Skin tone blend",

@@ -7,6 +7,7 @@ class DreamGirlProfile {
     required this.personality,
     this.pregeneratedLabel,
     this.readyPlayerMeGlbUrl,
+    this.defaultAvatarMoodKey,
   });
 
   factory DreamGirlProfile.empty() {
@@ -25,13 +26,22 @@ class DreamGirlProfile {
   /// Exported model URL from Ready Player Me (typically `.glb` on models.readyplayer.me).
   final String? readyPlayerMeGlbUrl;
 
-  /// RPM serves a PNG thumbnail when the `.glb` URL is rewritten to `.png`.
+  /// Default RPM mood (`v1.avatar.animation.play`) restored after restarts.
+  final String? defaultAvatarMoodKey;
+
+  /// RPM serves a PNG thumbnail when the `.glb` path is rewritten to `.png`.
   String? get readyPlayerMeThumbnailUrl {
     final glb = readyPlayerMeGlbUrl;
     if (glb == null || glb.isEmpty) return null;
-    final lower = glb.toLowerCase();
-    if (!lower.endsWith(".glb")) return null;
-    return "${glb.substring(0, glb.length - 4)}.png";
+    final uri = Uri.tryParse(glb);
+    if (uri == null) return null;
+    final seg = uri.pathSegments;
+    if (seg.isEmpty) return null;
+    final last = seg.last.toLowerCase();
+    if (!last.endsWith(".glb")) return null;
+    final baseName = seg.last.substring(0, seg.last.length - 4);
+    final newSegments = [...seg.sublist(0, seg.length - 1), "$baseName.png"];
+    return uri.replace(pathSegments: newSegments).toString();
   }
 
   DreamGirlProfile copyWith({
@@ -40,6 +50,8 @@ class DreamGirlProfile {
     String? pregeneratedLabel,
     String? readyPlayerMeGlbUrl,
     bool clearReadyPlayerMeGlbUrl = false,
+    String? defaultAvatarMoodKey,
+    bool clearDefaultAvatarMoodKey = false,
   }) {
     return DreamGirlProfile(
       appearance: appearance ?? this.appearance,
@@ -48,6 +60,9 @@ class DreamGirlProfile {
       readyPlayerMeGlbUrl: clearReadyPlayerMeGlbUrl
           ? null
           : (readyPlayerMeGlbUrl ?? this.readyPlayerMeGlbUrl),
+      defaultAvatarMoodKey: clearDefaultAvatarMoodKey
+          ? null
+          : (defaultAvatarMoodKey ?? this.defaultAvatarMoodKey),
     );
   }
 }

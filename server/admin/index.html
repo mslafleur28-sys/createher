@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CreateHER — conversation control</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #12091f;
+      --panel: #1f1433;
+      --accent: #ff6cab;
+      --text: #f4ecf8;
+      --muted: #a898bc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #362450;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    input, textarea, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid #4a3668;
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 12px;
+    }
+    button {
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff6cab, #ff85d8);
+      border: none;
+      color: #1a0d2e;
+      font-weight: 700;
+    }
+    button.secondary {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid #4a3668;
+      font-weight: 600;
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) 1fr;
+      gap: 0;
+      min-height: 0;
+    }
+    @media (max-width: 800px) {
+      main { grid-template-columns: 1fr; }
+    }
+    #thread-list {
+      border-right: 1px solid #362450;
+      overflow-y: auto;
+      max-height: calc(100vh - 58px);
+    }
+    .thread-row {
+      padding: 12px 14px;
+      border-bottom: 1px solid #2a1f3d;
+      cursor: pointer;
+    }
+    .thread-row:hover { background: #261838; }
+    .thread-row.active { background: #362450; }
+    .thread-row .title { font-weight: 700; font-size: 0.95rem; }
+    .thread-row .meta { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    #chat-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 58px);
+      max-height: calc(100vh - 58px);
+    }
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bubble {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .bubble.user { align-self: flex-end; background: #362450; }
+    .bubble.companion { align-self: flex-start; background: #2a1842; border-left: 3px solid var(--accent); }
+    .bubble .tag { font-size: 0.65rem; color: var(--muted); margin-bottom: 4px; }
+    #composer {
+      padding: 12px 16px;
+      border-top: 1px solid #362450;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    #composer textarea {
+      flex: 1;
+      min-height: 48px;
+      resize: vertical;
+    }
+    #login-panel {
+      max-width: 400px;
+      margin: 40px auto;
+      padding: 24px;
+      background: var(--panel);
+      border-radius: 16px;
+      border: 1px solid #4a3668;
+    }
+    #login-panel input { width: 100%; margin-bottom: 12px; }
+    .error { color: #ff8a8a; font-size: 0.85rem; margin-top: 8px; }
+    #presence-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    label.toggle { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+    .bubble canvas.dna-radar {
+      display: block;
+      margin-top: 10px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.2);
+    }
+    .bubble .dna-caption {
+      font-size: 0.62rem;
+      color: var(--accent);
+      margin-top: 6px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CreateHER operator</h1>
+    <span id="status" style="font-size:0.85rem;color:var(--muted)"></span>
+    <button type="button" class="secondary" id="logout" hidden>Log out</button>
+    <button type="button" class="secondary" id="refresh" hidden>Refresh threads</button>
+  </header>
+
+  <div id="login-panel">
+    <p style="margin-top:0;color:var(--muted);font-size:0.9rem;">Sign in with the server <code>ADMIN_PASSWORD</code>.</p>
+    <input type="password" id="password" placeholder="Admin password" autocomplete="current-password" />
+    <button type="button" id="login-btn">Sign in</button>
+    <div id="login-error" class="error"></div>
+  </div>
+
+  <main id="app-main" hidden>
+    <div id="thread-list"></div>
+    <div id="chat-panel">
+      <div style="padding:12px 16px;border-bottom:1px solid #362450;">
+        <div id="chat-title" style="font-weight:700;">Select a thread</div>
+        <div id="presence-row" style="margin-top:10px;" hidden>
+          <label class="toggle"><input type="checkbox" id="human-online" /> Show “human online” pulse for this thread</label>
+          <button type="button" class="secondary" id="save-presence">Save presence</button>
+        </div>
+        <div id="avatar-mood-row" style="margin-top:12px;display:none;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span style="font-size:0.78rem;color:var(--muted);width:100%;">Trigger RPM mood on the user device (WebSocket; plays when they open Ready Player Me)</span>
+          <button type="button" class="secondary mood-send" data-mood="idle">Idle</button>
+          <button type="button" class="secondary mood-send" data-mood="happy">Happy</button>
+          <button type="button" class="secondary mood-send" data-mood="wave">Wave</button>
+          <button type="button" class="secondary mood-send" data-mood="dance">Dance</button>
+        </div>
+      </div>
+      <div id="messages"></div>
+      <div id="composer">
+        <textarea id="reply" placeholder="Reply as companion (human-backed)…" rows="2"></textarea>
+        <button type="button" id="send-reply">Send</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const apiBase = ""; // same origin
+    let adminToken = localStorage.getItem("createher_admin_token") || "";
+    let threads = [];
+    let selectedId = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (adminToken) headers["Authorization"] = "Bearer " + adminToken;
+      const res = await fetch(apiBase + path, { ...opts, headers });
+      const text = await res.text();
+      let body = null;
+      try { body = text ? JSON.parse(text) : null; } catch (_) { body = text; }
+      if (!res.ok) throw new Error(body?.error || text || res.statusText);
+      return body;
+    }
+
+    function showLogin() {
+      $("login-panel").hidden = false;
+      $("app-main").hidden = true;
+      $("logout").hidden = true;
+      $("refresh").hidden = true;
+    }
+
+    function showApp() {
+      $("login-panel").hidden = true;
+      $("app-main").hidden = false;
+      $("logout").hidden = false;
+      $("refresh").hidden = false;
+    }
+
+    $("login-btn").onclick = async () => {
+      $("login-error").textContent = "";
+      try {
+        const pw = $("password").value;
+        const data = await api("/api/v1/auth/admin", { method: "POST", body: JSON.stringify({ password: pw }) });
+        adminToken = data.token;
+        localStorage.setItem("createher_admin_token", adminToken);
+        $("password").value = "";
+        showApp();
+        await loadThreads();
+      } catch (e) {
+        $("login-error").textContent = e.message || String(e);
+      }
+    };
+
+    $("logout").onclick = () => {
+      adminToken = "";
+      localStorage.removeItem("createher_admin_token");
+      showLogin();
+    };
+
+    $("refresh").onclick = () => loadThreads();
+
+    document.querySelectorAll(".mood-send").forEach((btn) => {
+      btn.onclick = async () => {
+        if (!selectedId) return;
+        const moodKey = btn.getAttribute("data-mood");
+        try {
+          await api(
+            "/api/v1/admin/threads/" + encodeURIComponent(selectedId) + "/avatar-animation",
+            { method: "POST", body: JSON.stringify({ moodKey }) },
+          );
+          $("status").textContent = "Sent mood: " + moodKey;
+        } catch (e) {
+          alert(e.message || String(e));
+        }
+      };
+    });
+
+    async function loadThreads() {
+      $("status").textContent = "Loading…";
+      try {
+        const data = await api("/api/v1/admin/threads");
+        threads = data.threads || [];
+        renderThreads();
+        $("status").textContent = threads.length + " threads";
+      } catch (e) {
+        $("status").textContent = "";
+        if (e.message.includes("401") || e.message.includes("invalid")) {
+          showLogin();
+          return;
+        }
+        alert(e.message || String(e));
+      }
+    }
+
+    function renderThreads() {
+      const el = $("thread-list");
+      el.innerHTML = "";
+      threads.forEach((t) => {
+        const row = document.createElement("div");
+        row.className = "thread-row" + (t.threadId === selectedId ? " active" : "");
+        row.innerHTML =
+          '<div class="title">' + escapeHtml(t.title) + "</div>" +
+          '<div class="meta">' +
+          escapeHtml(t.deviceId || "") + " · " + escapeHtml(t.companionKey || "") +
+          (t.unreadCount ? ' · <strong style="color:#ff6cab">' + t.unreadCount + " unread</strong>" : "") +
+          "</div>" +
+          '<div class="meta">' + escapeHtml(t.lastPreview || "").slice(0, 80) + "</div>";
+        row.onclick = () => selectThread(t.threadId);
+        el.appendChild(row);
+      });
+    }
+
+    function escapeHtml(s) {
+      if (!s) return "";
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    async function selectThread(id) {
+      selectedId = id;
+      renderThreads();
+      $("presence-row").hidden = false;
+      $("avatar-mood-row").style.display = "flex";
+      const t = threads.find((x) => x.threadId === id);
+      $("chat-title").textContent = t ? t.title + " · " + t.deviceId : id;
+      $("human-online").checked = !!(t && t.humanOnline);
+      $("messages").innerHTML = "Loading…";
+      try {
+        const data = await api("/api/v1/admin/threads/" + encodeURIComponent(id) + "/messages");
+        $("messages").innerHTML = "";
+        (data.messages || []).forEach(renderMessage);
+      } catch (e) {
+        $("messages").textContent = e.message || String(e);
+      }
+    }
+
+    const DNA_KEYS = [
+      ["warmth", "Warmth"],
+      ["assertiveness", "Assert"],
+      ["playfulness", "Play"],
+      ["empathy", "Empathy"],
+      ["openness", "Open"],
+      ["stability", "Stable"],
+      ["curiosity", "Curious"],
+      ["romanticIntensity", "Romantic"],
+    ];
+
+    function drawPersonalityRadar(canvas, dna) {
+      const vals = DNA_KEYS.map(([k]) => {
+        const v = Number(dna[k]);
+        return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5;
+      });
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.min(cx, cy) - 22;
+      const n = vals.length;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(255,108,171,0.35)";
+      ctx.lineWidth = 1;
+      for (let s = 1; s <= 4; s++) {
+        const r = (maxR * s) / 4;
+        ctx.beginPath();
+        for (let i = 0; i <= n; i++) {
+          const a = -Math.PI / 2 + (2 * Math.PI * (i % n)) / n;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "rgba(255,108,171,0.22)";
+      ctx.strokeStyle = "#ff6cab";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+        const v = vals[i];
+        const x = cx + Math.cos(a) * maxR * v;
+        const y = cy + Math.sin(a) * maxR * v;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(244,236,248,0.85)";
+      ctx.font = "10px ui-sans-serif,system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+        const lx = cx + Math.cos(a) * (maxR + 14);
+        const ly = cy + Math.sin(a) * (maxR + 14);
+        ctx.fillText(DNA_KEYS[i][1], lx, ly);
+      }
+    }
+
+    function renderMessage(m) {
+      const div = document.createElement("div");
+      div.className = "bubble " + (m.isFromUser ? "user" : "companion");
+      const tag = m.isFromUser ? "User" : (m.isHumanBacked ? "Companion · human-backed" : "Companion");
+      div.innerHTML = '<div class="tag">' + tag + "</div>" + escapeHtml(m.text || "");
+      if (m.isFromUser && m.personalityDna && typeof m.personalityDna === "object") {
+        const cap = document.createElement("div");
+        cap.className = "dna-caption";
+        cap.textContent = "Personality DNA (this send)";
+        div.appendChild(cap);
+        const cv = document.createElement("canvas");
+        cv.className = "dna-radar";
+        cv.width = 260;
+        cv.height = 260;
+        drawPersonalityRadar(cv, m.personalityDna);
+        div.appendChild(cv);
+      }
+      $("messages").appendChild(div);
+      $("messages").scrollTop = $("messages").scrollHeight;
+    }
+
+    $("save-presence").onclick = async () => {
+      if (!selectedId) return;
+      try {
+        await api("/api/v1/admin/threads/" + encodeURIComponent(selectedId), {
+          method: "PATCH",
+          body: JSON.stringify({ humanOnline: $("human-online").checked }),
+        });
+        await loadThreads();
+        await selectThread(selectedId);
+      } catch (e) {
+        alert(e.message || String(e));
+      }
+    };
+
+    $("send-reply").onclick = async () => {
+      const text = $("reply").value.trim();
+      if (!selectedId || !text) return;
+      try {
+        await api("/api/v1/admin/threads/" + encodeURIComponent(selectedId) + "/messages", {
+          method: "POST",
+          body: JSON.stringify({ text }),
+        });
+        $("reply").value = "";
+        await loadThreads();
+        await selectThread(selectedId);
+      } catch (e) {
+        alert(e.message || String(e));
+      }
+    };
+
+    (async function init() {
+      if (adminToken) {
+        try {
+          await api("/api/v1/admin/threads");
+          showApp();
+          await loadThreads();
+        } catch (_) {
+          adminToken = "";
+          localStorage.removeItem("createher_admin_token");
+          showLogin();
+        }
+      } else showLogin();
+    })();
+  </script>
+</body>
+</html>

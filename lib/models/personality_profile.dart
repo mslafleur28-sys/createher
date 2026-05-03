@@ -34,6 +34,18 @@ class PersonalityProfile {
   final double curiosity;
   final double romanticIntensity;
 
+  /// Same keys as [ProfileStorage] / server `personalityDna` payloads.
+  Map<String, dynamic> toJson() => {
+        "warmth": warmth,
+        "assertiveness": assertiveness,
+        "playfulness": playfulness,
+        "empathy": empathy,
+        "openness": openness,
+        "stability": stability,
+        "curiosity": curiosity,
+        "romanticIntensity": romanticIntensity,
+      };
+
   PersonalityProfile copyWith({
     double? warmth,
     double? assertiveness,

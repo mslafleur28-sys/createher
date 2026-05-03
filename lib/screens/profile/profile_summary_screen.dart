@@ -1,5 +1,6 @@
 import "package:createher/screens/home/home_screen.dart";
 import "package:createher/state/profile_session.dart";
+import "package:createher/widgets/profile/personality_radar_chart.dart";
 import "package:flutter/material.dart";
 
 class ProfileSummaryScreen extends StatelessWidget {
@@ -13,11 +14,35 @@ class ProfileSummaryScreen extends StatelessWidget {
     final p = profile.personality;
     final label = profile.pregeneratedLabel;
 
+    final thumb = profile.readyPlayerMeThumbnailUrl;
+
     return Scaffold(
       appBar: AppBar(title: const Text("She’s ready")),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          Text(
+            "Personality DNA Map",
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 12),
+          PersonalityRadarChart(personality: p),
+          const SizedBox(height: 24),
+          if (thumb != null) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: Image.network(
+                  thumb,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
           if (label != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -53,7 +78,7 @@ class ProfileSummaryScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            "Personality map",
+            "Trait breakdown",
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 12),
@@ -68,6 +93,7 @@ class ProfileSummaryScreen extends StatelessWidget {
           const SizedBox(height: 32),
           FilledButton(
             onPressed: () {
+              ProfileSession.instance.reset();
               Navigator.of(context).pushNamedAndRemoveUntil(
                 HomeScreen.routeName,
                 (r) => false,
