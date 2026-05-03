@@ -1,0 +1,10 @@
+import "package:createher/app/createher_app.dart";
+import "package:flutter/material.dart";
+import "package:flutter_test/flutter_test.dart";
+
+void main() {
+  testWidgets("App boots", (tester) async {
+    await tester.pumpWidget(const CreateHerApp());
+    expect(find.text("CreateHER"), findsOneWidget);
+  });
+}
