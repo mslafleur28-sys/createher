@@ -1,4 +1,5 @@
 import "package:createher/models/avatar_appearance.dart";
+import "package:createher/models/memory_item.dart";
 import "package:createher/models/personality_profile.dart";
 
 class DreamGirlProfile {
@@ -8,6 +9,7 @@ class DreamGirlProfile {
     this.pregeneratedLabel,
     this.readyPlayerMeGlbUrl,
     this.defaultAvatarMoodKey,
+    this.memoryVault = const [],
   });
 
   factory DreamGirlProfile.empty() {
@@ -19,6 +21,9 @@ class DreamGirlProfile {
 
   final AvatarAppearance appearance;
   final PersonalityProfile personality;
+
+  /// Shared memories (local + pushed from operator tools).
+  final List<MemoryItem> memoryVault;
 
   /// Set when the user picks a random stock silhouette name (optional).
   final String? pregeneratedLabel;
@@ -52,6 +57,7 @@ class DreamGirlProfile {
     bool clearReadyPlayerMeGlbUrl = false,
     String? defaultAvatarMoodKey,
     bool clearDefaultAvatarMoodKey = false,
+    List<MemoryItem>? memoryVault,
   }) {
     return DreamGirlProfile(
       appearance: appearance ?? this.appearance,
@@ -63,6 +69,7 @@ class DreamGirlProfile {
       defaultAvatarMoodKey: clearDefaultAvatarMoodKey
           ? null
           : (defaultAvatarMoodKey ?? this.defaultAvatarMoodKey),
+      memoryVault: memoryVault ?? this.memoryVault,
     );
   }
 }

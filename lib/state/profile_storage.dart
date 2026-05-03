@@ -2,6 +2,7 @@ import "dart:convert";
 
 import "package:createher/models/avatar_appearance.dart";
 import "package:createher/models/dream_girl_profile.dart";
+import "package:createher/models/memory_item.dart";
 import "package:createher/models/personality_profile.dart";
 import "package:flutter/material.dart";
 import "package:shared_preferences/shared_preferences.dart";
@@ -59,6 +60,8 @@ abstract final class ProfileStorage {
       "readyPlayerMeGlbUrl": p.readyPlayerMeGlbUrl,
       if (p.defaultAvatarMoodKey != null && p.defaultAvatarMoodKey!.isNotEmpty)
         "defaultAvatarMoodKey": p.defaultAvatarMoodKey,
+      if (p.memoryVault.isNotEmpty)
+        "memoryVault": p.memoryVault.map((m) => m.toJson()).toList(),
     };
   }
 
@@ -101,6 +104,15 @@ abstract final class ProfileStorage {
     final label = j["pregeneratedLabel"] as String?;
     final rpm = j["readyPlayerMeGlbUrl"] as String?;
     final mood = j["defaultAvatarMoodKey"] as String?;
+    final memRaw = j["memoryVault"];
+    List<MemoryItem> memories = const [];
+    if (memRaw is List<dynamic>) {
+      memories = memRaw
+          .whereType<Map<String, dynamic>>()
+          .map(MemoryItem.fromJson)
+          .where((m) => m.id.isNotEmpty)
+          .toList();
+    }
     return DreamGirlProfile(
       appearance: appearance,
       personality: personality,
@@ -108,6 +120,7 @@ abstract final class ProfileStorage {
       readyPlayerMeGlbUrl: rpm,
       defaultAvatarMoodKey:
           (mood != null && mood.isNotEmpty) ? mood : null,
+      memoryVault: memories,
     );
   }
 
