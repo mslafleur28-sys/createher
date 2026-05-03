@@ -214,6 +214,41 @@ app.post("/api/v1/admin/threads/:threadId/avatar-animation", requireAdmin, (req,
   res.json({ ok: true });
 });
 
+/** Push a shared memory entry to the user device (WebSocket → Flutter vault). */
+app.post("/api/v1/admin/threads/:threadId/memories/push", requireAdmin, (req, res) => {
+  const { threadId } = req.params;
+  const kindRaw = typeof req.body?.kind === "string" ? req.body.kind.trim().toLowerCase() : "";
+  if (kindRaw !== "text" && kindRaw !== "image") {
+    return res.status(400).json({ error: "kind must be text or image" });
+  }
+  const title = typeof req.body?.title === "string" ? req.body.title.trim().slice(0, 200) : "";
+  const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  let imageUrl = typeof req.body?.imageUrl === "string" ? req.body.imageUrl.trim() : "";
+  if (imageUrl.length > 2048) imageUrl = imageUrl.slice(0, 2048);
+
+  if (kindRaw === "text" && !text) {
+    return res.status(400).json({ error: "text required for text memories" });
+  }
+  if (kindRaw === "image" && !imageUrl) {
+    return res.status(400).json({ error: "imageUrl required for image memories" });
+  }
+
+  const row = listAllThreadsForAdmin().find((t) => t.threadId === threadId);
+  if (!row) return res.status(404).json({ error: "thread not found" });
+
+  const memory = {
+    id: randomUUID(),
+    kind: kindRaw,
+    createdAt: new Date().toISOString(),
+    source: "admin",
+    title: title || null,
+    text: text || null,
+    imageUrl: kindRaw === "image" ? imageUrl : null,
+  };
+  broadcast(row.userId, { event: "memory.push", memory });
+  res.json({ ok: true, memory });
+});
+
 function stripUserId(msg) {
   const { userId: _, ...rest } = msg;
   return rest;

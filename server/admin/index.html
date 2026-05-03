@@ -179,6 +179,17 @@
           <button type="button" class="secondary mood-send" data-mood="wave">Wave</button>
           <button type="button" class="secondary mood-send" data-mood="dance">Dance</button>
         </div>
+        <div id="memory-push-panel" style="margin-top:14px;padding-top:12px;border-top:1px solid #362450;display:none;">
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Push a shared memory to the user’s phone (saved in the app’s Memory vault)</div>
+          <select id="memory-kind" style="width:100%;margin-bottom:8px;">
+            <option value="text">Text note</option>
+            <option value="image">Image (URL)</option>
+          </select>
+          <input id="memory-title" type="text" placeholder="Title (optional)" style="width:100%;margin-bottom:8px;" autocomplete="off" />
+          <textarea id="memory-body" placeholder="Note text, or optional caption for an image…" rows="2" style="width:100%;margin-bottom:8px;"></textarea>
+          <input id="memory-image-url" type="url" placeholder="Image URL (https://…)" style="width:100%;margin-bottom:8px;display:none;" autocomplete="off" />
+          <button type="button" class="secondary" id="memory-push-btn">Push memory</button>
+        </div>
       </div>
       <div id="messages"></div>
       <div id="composer">
@@ -260,6 +271,40 @@
       };
     });
 
+    function syncMemoryFields() {
+      const kind = $("memory-kind").value;
+      $("memory-image-url").style.display = kind === "image" ? "block" : "none";
+    }
+    $("memory-kind").onchange = syncMemoryFields;
+
+    $("memory-push-btn").onclick = async () => {
+      if (!selectedId) return;
+      const kind = $("memory-kind").value;
+      const title = $("memory-title").value.trim();
+      const bodyText = $("memory-body").value.trim();
+      const imageUrl = $("memory-image-url").value.trim();
+      const payload = { kind };
+      if (title) payload.title = title;
+      if (kind === "text") {
+        payload.text = bodyText;
+      } else {
+        payload.imageUrl = imageUrl;
+        if (bodyText) payload.text = bodyText;
+      }
+      try {
+        await api(
+          "/api/v1/admin/threads/" + encodeURIComponent(selectedId) + "/memories/push",
+          { method: "POST", body: JSON.stringify(payload) },
+        );
+        $("status").textContent = "Memory pushed to device";
+        $("memory-title").value = "";
+        $("memory-body").value = "";
+        $("memory-image-url").value = "";
+      } catch (e) {
+        alert(e.message || String(e));
+      }
+    };
+
     async function loadThreads() {
       $("status").textContent = "Loading…";
       try {
@@ -305,6 +350,8 @@
       renderThreads();
       $("presence-row").hidden = false;
       $("avatar-mood-row").style.display = "flex";
+      $("memory-push-panel").style.display = "block";
+      syncMemoryFields();
       const t = threads.find((x) => x.threadId === id);
       $("chat-title").textContent = t ? t.title + " · " + t.deviceId : id;
       $("human-online").checked = !!(t && t.humanOnline);

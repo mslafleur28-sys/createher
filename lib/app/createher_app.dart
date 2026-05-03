@@ -3,6 +3,7 @@ import "package:createher/screens/avatar/avatar_customization_screen.dart";
 import "package:createher/screens/chat/chat_screen.dart";
 import "package:createher/screens/home/home_screen.dart";
 import "package:createher/screens/inbox/inbox_screen.dart";
+import "package:createher/screens/memory/memory_vault_screen.dart";
 import "package:createher/screens/personality/personality_test_screen.dart";
 import "package:createher/screens/profile/profile_summary_screen.dart";
 import "package:createher/screens/quick_start/quick_random_screen.dart";
@@ -24,6 +25,7 @@ class CreateHerApp extends StatelessWidget {
         SplashScreen.routeName: (_) => const SplashScreen(),
         HomeScreen.routeName: (_) => const HomeScreen(),
         InboxScreen.routeName: (_) => const InboxScreen(),
+        MemoryVaultScreen.routeName: (_) => const MemoryVaultScreen(),
         AvatarCustomizationScreen.routeName: (_) => Theme(
               data: AppTheme.light,
               child: const AvatarCustomizationScreen(),

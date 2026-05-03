@@ -1,4 +1,5 @@
 import "package:createher/screens/home/home_screen.dart";
+import "package:createher/screens/memory/memory_vault_screen.dart";
 import "package:createher/state/profile_session.dart";
 import "package:createher/widgets/profile/personality_radar_chart.dart";
 import "package:flutter/material.dart";
@@ -90,6 +91,14 @@ class ProfileSummaryScreen extends StatelessWidget {
           _traitBar(context, "Stability", p.stability),
           _traitBar(context, "Curiosity", p.curiosity),
           _traitBar(context, "Romantic intensity", p.romanticIntensity),
+          const SizedBox(height: 28),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).pushNamed(MemoryVaultScreen.routeName);
+            },
+            icon: const Icon(Icons.inventory_2_outlined),
+            label: const Text("Open memory vault"),
+          ),
           const SizedBox(height: 32),
           FilledButton(
             onPressed: () {

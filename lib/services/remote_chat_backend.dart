@@ -5,6 +5,7 @@ import "dart:math";
 import "package:createher/config/api_config.dart";
 import "package:createher/models/chat_message.dart";
 import "package:createher/models/conversation.dart";
+import "package:createher/models/memory_item.dart";
 import "package:createher/services/chat_backend.dart";
 import "package:createher/state/avatar_animation_commands.dart";
 import "package:createher/state/profile_session.dart";
@@ -143,6 +144,11 @@ class RemoteChatBackend implements ChatBackend {
       final moodKey = data["moodKey"];
       if (moodKey is String && moodKey.trim().isNotEmpty) {
         AvatarAnimationCommands.emit(moodKey.trim());
+      }
+    } else if (event == "memory.push") {
+      final mem = data["memory"];
+      if (mem is Map<String, dynamic>) {
+        ProfileSession.instance.appendMemoryItem(MemoryItem.fromServerMap(mem));
       }
     }
   }

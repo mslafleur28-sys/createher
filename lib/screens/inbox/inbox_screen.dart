@@ -1,6 +1,7 @@
 import "package:createher/core/theme/app_colors.dart";
 import "package:createher/models/conversation.dart";
 import "package:createher/screens/chat/chat_screen.dart";
+import "package:createher/screens/memory/memory_vault_screen.dart";
 import "package:createher/services/chat_service.dart";
 import "package:createher/widgets/chat/glass_container.dart";
 import "package:createher/widgets/chat/gradient_background.dart";
@@ -45,6 +46,13 @@ class InboxScreen extends StatelessWidget {
                           const HumanBackedBadge(),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: "Memory vault",
+                      onPressed: () => Navigator.of(context)
+                          .pushNamed(MemoryVaultScreen.routeName),
+                      icon: const Icon(Icons.inventory_2_outlined),
+                      color: AppColors.textPrimary,
                     ),
                   ],
                 ),
