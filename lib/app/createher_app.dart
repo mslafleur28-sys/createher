@@ -1,6 +1,8 @@
 import "package:createher/core/theme/app_theme.dart";
 import "package:createher/screens/avatar/avatar_customization_screen.dart";
+import "package:createher/screens/chat/chat_screen.dart";
 import "package:createher/screens/home/home_screen.dart";
+import "package:createher/screens/inbox/inbox_screen.dart";
 import "package:createher/screens/personality/personality_test_screen.dart";
 import "package:createher/screens/profile/profile_summary_screen.dart";
 import "package:createher/screens/quick_start/quick_random_screen.dart";
@@ -15,18 +17,33 @@ class CreateHerApp extends StatelessWidget {
     return MaterialApp(
       title: "CreateHER",
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      theme: AppTheme.chatDark,
+      themeMode: ThemeMode.dark,
       initialRoute: SplashScreen.routeName,
       routes: {
         SplashScreen.routeName: (_) => const SplashScreen(),
         HomeScreen.routeName: (_) => const HomeScreen(),
-        AvatarCustomizationScreen.routeName: (_) =>
-            const AvatarCustomizationScreen(),
-        QuickRandomScreen.routeName: (_) => const QuickRandomScreen(),
-        PersonalityTestScreen.routeName: (_) => const PersonalityTestScreen(),
-        ProfileSummaryScreen.routeName: (_) => const ProfileSummaryScreen(),
+        InboxScreen.routeName: (_) => const InboxScreen(),
+        AvatarCustomizationScreen.routeName: (_) => Theme(
+              data: AppTheme.light,
+              child: const AvatarCustomizationScreen(),
+            ),
+        QuickRandomScreen.routeName: (_) => Theme(
+              data: AppTheme.light,
+              child: const QuickRandomScreen(),
+            ),
+        PersonalityTestScreen.routeName: (_) => Theme(
+              data: AppTheme.light,
+              child: const PersonalityTestScreen(),
+            ),
+        ProfileSummaryScreen.routeName: (_) => Theme(
+              data: AppTheme.light,
+              child: const ProfileSummaryScreen(),
+            ),
+        ChatScreen.routeName: (ctx) {
+          final id = ModalRoute.of(ctx)!.settings.arguments as String? ?? "";
+          return ChatScreen(conversationId: id);
+        },
       },
     );
   }
