@@ -35,7 +35,7 @@ class _AvatarCustomizationScreenState extends State<AvatarCustomizationScreen> {
     final url = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => const ReadyPlayerMeAvatarScreen(),
+        builder: (_) => ReadyPlayerMeAvatarScreen(),
       ),
     );
     if (!mounted || url == null || url.isEmpty) return;
