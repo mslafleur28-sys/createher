@@ -1,6 +1,8 @@
-import "package:createher/core/theme/app_colors.dart";
 import "package:createher/screens/home/home_screen.dart";
+import "package:createher/widgets/branding/createher_wordmark.dart";
+import "package:createher/widgets/chat/gradient_background.dart";
 import "package:flutter/material.dart";
+import "package:google_fonts/google_fonts.dart";
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -25,41 +27,37 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              scheme.primaryContainer,
-              AppColors.champagne.withValues(alpha: 0.35),
-              scheme.surface,
-            ],
-          ),
-        ),
-        child: Center(
+    return GradientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                "CreateHER",
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.2,
-                      color: scheme.onSurface,
-                    ),
+              const CreateHerLogoMark(size: 48),
+              const SizedBox(height: 20),
+              const CreateHerWordmark(
+                key: Key("splash-wordmark"),
+                fontSize: 30,
               ),
               const SizedBox(height: 12),
               Text(
                 "Your dream, your story",
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: scheme.onSurface.withValues(alpha: 0.7),
-                    ),
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white.withValues(alpha: 0.72),
+                ),
               ),
-              const SizedBox(height: 32),
-              const CircularProgressIndicator(),
+              const SizedBox(height: 36),
+              const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Color(0xFFFF6B9D),
+                ),
+              ),
             ],
           ),
         ),

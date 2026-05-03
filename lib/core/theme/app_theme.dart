@@ -1,15 +1,22 @@
 import "package:createher/core/theme/app_colors.dart";
 import "package:flutter/material.dart";
+import "package:google_fonts/google_fonts.dart";
 
 abstract final class AppTheme {
   /// Primary app theme: dark purple shell, pink accents (used app-wide).
   static ThemeData get chatDark {
+    final inter = GoogleFonts.interTextTheme(
+      ThemeData(brightness: Brightness.dark).textTheme,
+    ).apply(
+      bodyColor: AppColors.textPrimary,
+      displayColor: AppColors.textPrimary,
+    );
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: const ColorScheme.dark(
         primary: AppColors.accentPink,
-        onPrimary: Color(0xFF1A0D2E),
+        onPrimary: Colors.white,
         secondary: AppColors.accentPink,
         surface: AppColors.gradientBottom,
         onSurface: AppColors.textPrimary,
@@ -17,6 +24,7 @@ abstract final class AppTheme {
         outline: AppColors.glassBorder,
       ),
       scaffoldBackgroundColor: AppColors.gradientTop,
+      textTheme: inter,
     );
     return base.copyWith(
       appBarTheme: AppBarTheme(
@@ -25,19 +33,17 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
-        titleTextStyle: const TextStyle(
-          fontFamily: _fontFamily,
+        titleTextStyle: GoogleFonts.inter(
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
           letterSpacing: 0.2,
         ),
       ),
-      textTheme: _textTheme,
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.glassFill,
-        hintStyle: const TextStyle(color: AppColors.textSecondary),
+        hintStyle: GoogleFonts.inter(color: AppColors.textSecondary),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
           borderSide: const BorderSide(color: AppColors.glassBorder),
@@ -56,15 +62,20 @@ abstract final class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.accentPink,
-          foregroundColor: AppColors.gradientTop,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+          textStyle: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+          shadowColor: AppColors.accentPink.withValues(alpha: 0.55),
+          elevation: 8,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.accentPink,
-          foregroundColor: AppColors.gradientTop,
+          foregroundColor: Colors.white,
+          textStyle: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 15),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         ),
       ),
     );

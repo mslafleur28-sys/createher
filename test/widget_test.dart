@@ -5,6 +5,6 @@ import "package:flutter_test/flutter_test.dart";
 void main() {
   testWidgets("App boots", (tester) async {
     await tester.pumpWidget(const CreateHerApp());
-    expect(find.text("CreateHER"), findsOneWidget);
+    expect(find.byKey(const Key("splash-wordmark")), findsOneWidget);
   });
 }

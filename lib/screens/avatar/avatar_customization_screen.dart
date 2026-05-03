@@ -1,3 +1,4 @@
+import "package:createher/core/assets.dart";
 import "package:createher/models/avatar_appearance.dart";
 import "package:createher/screens/personality/personality_test_screen.dart";
 import "package:createher/state/profile_session.dart";
@@ -48,7 +49,7 @@ class _AvatarCustomizationScreenState extends State<AvatarCustomizationScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Placeholder controls — connect to your realistic avatar pipeline later.",
+            "Sliders drive your config — the portrait shows the realistic style we’re targeting.",
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurface.withValues(alpha: 0.7),
                 ),
@@ -125,16 +126,14 @@ class _AvatarCustomizationScreenState extends State<AvatarCustomizationScreen> {
               height: 88,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    _a.hairColor.withValues(alpha: 0.35),
-                    scheme.primaryContainer,
-                  ],
-                ),
                 border: Border.all(color: scheme.outlineVariant),
               ),
-              child: Center(
-                child: Icon(Icons.person, size: 40, color: _a.eyeColor),
+              clipBehavior: Clip.antiAlias,
+              child: Image.asset(
+                CreateHerAssets.exampleAvatar,
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                filterQuality: FilterQuality.medium,
               ),
             ),
             const SizedBox(width: 16),
@@ -143,12 +142,12 @@ class _AvatarCustomizationScreenState extends State<AvatarCustomizationScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Live preview stub",
+                    "Example look",
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "Swap this circle for your 2D/3D avatar once assets and rigging are ready.",
+                    "Your exports can match this fidelity — sliders map to your renderer.",
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color:
                               scheme.onSurface.withValues(alpha: 0.65),
